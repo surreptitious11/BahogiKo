@@ -207,6 +207,15 @@ input[type="time"] {
 }
 </head>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
+</script>
+  
 <body>
 <main>
   <header>
