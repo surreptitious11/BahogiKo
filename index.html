@@ -209,16 +209,9 @@ input[type="time"] {
   <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#75B9F5">
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Service worker error:", error));
-  });
-}
-</script>
-  
-<main>
+<body>
+
+  <main>
   <header>
     <div class="cat">🐱</div>
     <h1>BahogiKo</h1>
@@ -557,6 +550,14 @@ async function feedNow() {
   } catch (error) {
     alert(error.message);
   }
+}
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service worker error:", error));
+  });
 }
 </script>
 </body>
