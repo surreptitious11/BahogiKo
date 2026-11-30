@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BahogiKo 🐱</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fff0f5;
+  color: #603b4b;
+  text-align: center;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px #e8c5d2;
+}
+h1 { color: #e77d9d; }
+button {
+  background: #ffb6c9;
+  border: none;
+  padding: 15px;
+  margin: 8px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #603b4b;
+}
+button:hover { background: #ff9fba; }
+input {
+  padding: 12px;
+  border: 1px solid pink;
+  border-radius: 10px;
+  margin: 10px;
+}
+#scheduleSection { display: none; }
+#status { font-size: 14px; color: #987080; }
+#messages {
+  margin-top: 15px;
+  padding: 10px;
+  background: #fff0f5;
+  border-radius: 12px;
+  min-height: 35px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🐱 Meow Feeder</h1>
+<p>Your kitty's personal food assistant!</p>
+
+<p id="status">Not connected</p>
+<button onclick="connectBluetooth()">Connect Bluetooth</button>
+
+<hr>
+
+<h2>🐾 Main Menu</h2>
+
+<button onclick="showSchedule()">
+🕒 Set Feeding Schedule
+</button>
+
+<button onclick="feedNow()">
+🍽️ Feed Now
+</button>
+
+<section id="scheduleSection">
+  <h3>Set Feeding Time</h3>
+  <input type="time" id="feedingTime">
+  <button onclick="addSchedule()">Save Schedule</button>
+  <button onclick="getSchedules()">Refresh Schedule</button>
+  <ul id="scheduleList"></ul>
+</section>
+
+<div id="messages">Meow! Waiting for commands...</div>
+
+</div>
+
+<script>
+const SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
+const CHARACTERISTIC_UUID = "0000ffe1-0000-1000-8000-00805f9b34fb";
+
+let device;
+let characteristic;
+let buffer = "";
+let audioContext;
+
+function showMessage(message) {
+  document.getElementById("messages").textContent = message;
+  playMeow();
+
+  if ("Notification" in window &&
+      Notification.permission === "granted") {
+    new Notification("🐱 Hungry for treats!", { body: message });
+  }
+}
+
+function playMeow() {
+  try {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const now = audioContext.currentTime;
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(650, now);
+    osc.frequency.exponentialRampToValueAtTime(350, now + 0.3);
+    osc.frequency.exponentialRampToValueAtTime(500, now + 0.45);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.7);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.7);
+  } catch (error) {
+    console.log("Meow sound unavailable", error);
+  }
+}
+
+async function connectBluetooth() {
+  if (device && device.gatt.connected) {
+    device.gatt.disconnect();
+    return;
+  }
+
+  if (!navigator.bluetooth) {
+    alert("Please use Chrome on Android with HTTPS.");
+    return;
+  }
+
+  try {
+    if ("Notification" in window &&
+        Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
+
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    await audioContext.resume();
+
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE_UUID] }]
+    });
+
+    device.addEventListener("gattserverdisconnected", () => {
+      characteristic = null;
+      document.getElementById("status").textContent = "Disconnected";
+    });
+
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+
+    characteristic = await service.getCharacteristic(
+      CHARACTERISTIC_UUID
+    );
+
+    if (characteristic.properties.notify) {
+      await characteristic.startNotifications();
+
+      characteristic.addEventListener(
+        "characteristicvaluechanged",
+        event => {
+          buffer += new TextDecoder().decode(event.target.value);
+
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop();
+
+          lines.forEach(handleMessage);
+        }
+      );
+    }
+
+    document.getElementById("status").textContent =
+      "Connected to " + (device.name || "feeder");
+
+    await sendCommand("SETTIME=" + Math.floor(Date.now() / 1000));
+    await getSchedules();
+
+    showMessage("Bluetooth connected! Meow! 🐾");
+
+  } catch (error) {
+    alert("Connection failed: " + error.message);
+  }
+}
+
+async function sendCommand(command) {
+  if (!characteristic) {
+    alert("Connect Bluetooth first!");
+    return;
+  }
+
+  const data = new TextEncoder().encode(command + "\n");
+
+  if (characteristic.properties.write) {
+    await characteristic.writeValue(data);
+  } else if (characteristic.properties.writeWithoutResponse) {
+    await characteristic.writeValueWithoutResponse(data);
+  } else {
+    throw new Error("Bluetooth characteristic cannot write.");
+  }
+}
+
+function mealName(time) {
+  const hour = Number(time.split(":")[0]);
+
+  if (hour < 11) return "breakfast";
+  if (hour < 16) return "lunch";
+  return "dinner";
+}
+
+function handleMessage(message) {
+  message = message.trim();
+
+  if (message.startsWith("SCHEDULE=")) {
+    const time = message.substring(9);
+    const list = document.getElementById("scheduleList");
+
+    if (![...list.children].some(
+      li => li.dataset.time === time
+    )) {
+      const li = document.createElement("li");
+      li.dataset.time = time;
+      li.textContent = time + " — " + mealName(time);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.onclick = () => sendCommand("DEL=" + time);
+
+      li.appendChild(remove);
+      list.appendChild(li);
+    }
+  }
+
+  if (message === "LIST_BEGIN") {
+    document.getElementById("scheduleList").innerHTML = "";
+  }
+
+  if (message === "LIST_END") {
+    return;
+  }
+
+  if (message.startsWith("EVENT=SCHEDULED,")) {
+    const time = message.split(",")[1];
+    showMessage(
+      "Owner, you forgot your " + mealName(time) + "!"
+    );
+  }
+
+  if (message === "EVENT=FEED_NOW") {
+    showMessage("I'm hungry!! Feed me NOW!");
+  }
+
+  console.log(message);
+}
+
+function showSchedule() {
+  document.getElementById("scheduleSection").style.display = "block";
+}
+
+async function addSchedule() {
+  const time = document.getElementById("feedingTime").value;
+
+  if (!time) {
+    alert("Choose a feeding time first!");
+    return;
+  }
+
+  try {
+    await sendCommand("ADD=" + time);
+    showMessage("Feeding schedule saved! 🐱");
+    setTimeout(getSchedules, 300);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function getSchedules() {
+  document.getElementById("scheduleList").innerHTML = "";
+  await sendCommand("LIST");
+}
+
+async function feedNow() {
+  try {
+    await sendCommand("FEED");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+</script>
+</body>
+  </html>
+
