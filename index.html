@@ -1,565 +1,476 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#75B9F5">
-<title>BahogiKo 🐾</title>
-  
-<style>
-  /* FORCE THE WHOLE APP TO BLUE */
-body {
-  background: #EAF4FF !important;
-  color: #24415E !important;
-}
-
-h1, h2 {
-  color: #367CB8 !important;
-}
-
-button,
-button.secondary,
-button.danger,
-.schedule-row button {
-  background: #367CB8 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-}
-
-button:disabled {
-  background: #AFC5D9 !important;
-}
-
-#message,
-#schedulePanel,
-.schedule-row {
-  background: #DCEEFF !important;
-  color: #24415E !important;
-  border-color: #B9D9F7 !important;
-}
-
-header, .panel {
-  background: #FFFFFF !important;
-  border-color: #B9D9F7 !important;
-}
-  
-:root {
-  --blue: #75B9F5;
-  --blue-dark: #367CB8;
-  --pale: #EAF4FF;
-  --ink: #315B85;
-  --white: #FFFFFF;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 22px 14px 40px;
-  font-family: system-ui, Arial, sans-serif;
-  background: linear-gradient(160deg, #EAF4FF, #D5EAFE);
-  color: #315B85;
-}
-
-main {
-  max-width: 470px;
-  margin: auto;
-}
-
-header, .panel {
-  background: #FFFFFF;
-  border-radius: 22px;
-  padding: 22px;
-  margin-bottom: 16px;
-  box-shadow: 0 7px 22px #367CB820;
-}
-
-header {
-  text-align: center;
-}
-
-.cat {
-  font-size: 54px;
-}
-
-h1 {
-  color: #367CB8;
-  margin: 5px 0;
-}
-
-h2 {
-  font-size: 20px;
-  margin-top: 0;
-}
-
-p {
-  line-height: 1.5;
-}
-
-.muted {
-  color: #7899B8;
-  font-size: 13px;
-}
-
-.status {
-  display: inline-block;
-  padding: 7px 12px;
-  background: #EAF4FF;
-  border-radius: 20px;
-  font-size: 13px;
-  margin: 8px 0;
-}
-
-.status.connected {
-  background: #DDF5E6;
-  color: #26713A;
-}
-
-button, input {
-  font: inherit;
-}
-
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: #75B9F5;
-  color: #FFFFFF;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #4A9DE0;
-}
-
-button:disabled {
-  opacity: .5;
-}
-
-button.secondary {
-  background: #DCEEFF;
-  color: #315B85;
-}
-
-button.danger {
-  background: #D5E8FA;
-  color: #315B85;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  min-height: 62px;
-  font-size: 17px;
-}
-
-.full {
-  width: 100%;
-}
-
-input[type="time"] {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #A9D3F5;
-  border-radius: 12px;
-  background: #F7FBFF;
-  color: #315B85;
-  margin: 8px 0 12px;
-}
-
-#schedulePanel {
-  display: none;
-}
-
-.schedule-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #E2EFFB;
-}
-
-.schedule-row button {
-  padding: 8px 11px;
-  font-size: 12px;
-}
-
-#message {
-  background: #EAF4FF;
-  padding: 14px;
-  border-radius: 14px;
-  min-height: 48px;
-  margin-top: 14px;
-  text-align: center;
-  font-weight: 600;
-}
-
-.hidden {
-  display: none;
-}
-</head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#75B9F5">
+  <meta name="description" content="BahogiKo - Your kitty's personal feeding assistant!">
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#75B9F5">
+  <title>BahogiKo 🐾</title>
 
-<body>
+  <style>
+    :root {
+      --blue: #438FD0;
+      --blue-dark: #286DAA;
+      --blue-light: #EAF4FF;
+      --blue-soft: #DCEEFF;
+      --text: #29445E;
+      --white: #FFFFFF;
+      --muted: #7890A8;
+      --border: #C9E0F5;
+      --green: #38A879;
+      --red: #D96875;
+    }
 
-  <main>
-  <header>
-    <div class="cat">🐱</div>
-    <h1>BahogiKo</h1>
-    <p class="muted">Your kitty's personal feeding assistant!</p>
-    <div id="connectionStatus" class="status">● Not connected</div>
-    <button id="connectButton" class="full" onclick="connectBluetooth()">
-      Connect to Feeder
-    </button>
-  </header>
+    * {
+      box-sizing: border-box;
+    }
 
-  <section class="panel">
-    <h2>🐾 Main Menu</h2>
-    <div class="menu">
-      <button onclick="openSchedule()">🕒 Set Feeding Schedule</button>
-      <button onclick="feedNow()">🍽️ Feed Now</button>
-    </div>
-    <div id="message" role="status" aria-live="polite">
-      Meow! Connect to your feeder to get started.
-    </div>
-  </section>
+    body {
+      margin: 0;
+      padding: 20px 15px 35px;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #DCEEFF, #F5FAFF);
+    }
 
-  <section class="panel" id="schedulePanel">
-    <h2>🕒 Feeding Schedule</h2>
-    <p class="muted">
-      Choose a feeding time. The Arduino saves it and checks it using the RTC.
-    </p>
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: auto;
+    }
 
-    <label for="feedingTime">Feeding time</label>
-    <input type="time" id="feedingTime">
+    header {
+      text-align: center;
+      padding: 18px 10px 22px;
+    }
 
-    <button class="full" onclick="addSchedule()">Save Feeding Time</button>
-    <button class="secondary full" style="margin-top:8px"
-      onclick="refreshSchedules()">Refresh Schedule</button>
+    .cat {
+      font-size: 48px;
+      margin-bottom: 5px;
+    }
 
-    <h3>Saved feeding times</h3>
-    <div id="scheduleList">
-      <p class="muted">Connect to view saved schedules.</p>
-    </div>
-    <button class="secondary full" onclick="closeSchedule()">Back to Menu</button>
-  </section>
+    h1 {
+      color: var(--blue-dark);
+      font-size: 30px;
+      margin: 5px 0;
+    }
 
-  <p class="muted" style="text-align:center">
-    Keep Bluetooth connected to receive phone notifications and meow sounds.
-  </p>
-</main>
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
 
-<script>
-"use strict";
+    .clock {
+      font-size: 14px;
+      color: var(--blue-dark);
+      margin-top: 12px;
+      font-weight: bold;
+    }
 
-const SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
-const CHARACTERISTIC_UUID = "0000ffe1-0000-1000-8000-00805f9b34fb";
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 17px;
+      box-shadow: 0 5px 18px rgba(65, 125, 180, 0.09);
+    }
 
-let bleDevice = null;
-let bleCharacteristic = null;
-let audioContext = null;
-let receiveBuffer = "";
-let pendingList = false;
+    h2 {
+      font-size: 18px;
+      color: var(--blue-dark);
+      margin: 0 0 15px;
+    }
 
-const statusEl = document.getElementById("connectionStatus");
-const connectButton = document.getElementById("connectButton");
-const messageEl = document.getElementById("message");
-const scheduleList = document.getElementById("scheduleList");
+    button {
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      background: var(--blue);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.2s;
+    }
 
-function setStatus(text, connected = false) {
-  statusEl.textContent = connected ? "● " + text : "● " + text;
-  statusEl.classList.toggle("connected", connected);
-  connectButton.textContent = connected ? "Disconnect Feeder" : "Connect to Feeder";
-}
+    button:active {
+      transform: scale(0.98);
+    }
 
-function showMessage(message, makeSound = true) {
-  messageEl.textContent = message;
+    button:disabled {
+      background: #AFC5D9;
+      cursor: not-allowed;
+    }
 
-  if (makeSound) {
-    playMeow();
+    .feed-button {
+      padding: 17px;
+      font-size: 18px;
+      background: linear-gradient(135deg, #438FD0, #286DAA);
+    }
 
-    if ("Notification" in window &&
-        Notification.permission === "granted") {
-      try {
-        new Notification("🐱 Meow! Hungry!! Feed me NOW!", {
-          body: message,
-          icon: ""
-        });
-      } catch (e) {
-        console.log("Notification unavailable:", e);
+    .secondary {
+      background: #DCEEFF;
+      color: var(--blue-dark);
+    }
+
+    .danger {
+      background: #FBE5E8;
+      color: #B94F60;
+    }
+
+    .status {
+      background: var(--blue-light);
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 13px;
+      text-align: center;
+    }
+
+    .status.connected {
+      color: #237D5A;
+      background: #E3F7EE;
+    }
+
+    .status.error {
+      color: #B94F60;
+      background: #FBE5E8;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 16px;
+      color: var(--text);
+      background: #FAFCFF;
+    }
+
+    .input-row button {
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+
+    .schedule-time {
+      font-weight: bold;
+      color: var(--blue-dark);
+    }
+
+    .schedule-row button {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px;
+    }
+
+    @media (max-width: 360px) {
+      .input-row {
+        flex-direction: column;
+      }
+
+      .input-row button {
+        width: 100%;
       }
     }
-  }
-}
+  </style>
+</head>
 
-function playMeow() {
-  try {
-    if (!audioContext) {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
+<body>
+  <main class="container">
 
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
+    <header>
+      <div class="cat">🐱 🐾</div>
+      <h1>BahogiKo</h1>
+      <div class="subtitle">Your kitty's personal feeding assistant!</div>
+      <div class="clock" id="clock">Loading time...</div>
+    </header>
 
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const now = audioContext.currentTime;
+    <section class="panel">
+      <h2>📡 Device Connection</h2>
+      <div class="status" id="status">Not connected to feeder</div>
+      <button id="connectBtn" onclick="connectBluetooth()">
+        Connect to BahogiKo
+      </button>
+      <p class="note">
+        Connect your phone to the feeder using Bluetooth.
+        Keep this page open while using Bluetooth controls.
+      </p>
+    </section>
 
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(700, now);
-    osc.frequency.exponentialRampToValueAtTime(430, now + 0.22);
-    osc.frequency.exponentialRampToValueAtTime(590, now + 0.38);
-    osc.frequency.exponentialRampToValueAtTime(280, now + 0.75);
+    <section class="panel">
+      <h2>🍽️ Feeding Control</h2>
+      <button class="feed-button" id="feedBtn"
+        onclick="feedNow()" disabled>
+        🐾 FEED NOW
+      </button>
+      <p class="note">
+        Tap to send a feeding command to your Arduino feeder.
+      </p>
+    </section>
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.10, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    <section class="panel">
+      <h2>⏰ Feeding Schedule</h2>
+      <div class="input-row">
+        <input type="time" id="scheduleTime">
+        <button onclick="addSchedule()">＋ Add</button>
+      </div>
+      <div id="schedulePanel">
+        <div class="empty">Connect to your feeder to view schedules.</div>
+      </div>
+      <button class="secondary" onclick="listSchedules()">
+        ↻ Refresh Schedules
+      </button>
+    </section>
 
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
+    <footer>
+      Made with 💙 for happy, well-fed pets.
+      <br>BahogiKo Smart Pet Feeder
+    </footer>
 
-    osc.start(now);
-    osc.stop(now + 0.76);
-  } catch (error) {
-    console.log("Meow sound unavailable:", error);
-  }
-}
+  </main>
 
-async function connectBluetooth() {
-  if (bleDevice && bleDevice.gatt.connected) {
-    bleDevice.gatt.disconnect();
-    return;
-  }
-
-  if (!navigator.bluetooth) {
-    alert("Web Bluetooth is unavailable. Open this GitHub Pages site using Chrome on Android over HTTPS.");
-    return;
-  }
-
-  try {
-    if ("Notification" in window &&
-        Notification.permission === "default") {
-      await Notification.requestPermission();
-    }
-
-    if (!audioContext) {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    await audioContext.resume();
-
-    bleDevice = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [SERVICE_UUID] }]
-    });
-
-    bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
-
-    const server = await bleDevice.gatt.connect();
-    const service = await server.getPrimaryService(SERVICE_UUID);
-
-    bleCharacteristic =
-      await service.getCharacteristic(CHARACTERISTIC_UUID);
-
-    if (bleCharacteristic.properties.notify) {
-      await bleCharacteristic.startNotifications();
-      bleCharacteristic.addEventListener(
-        "characteristicvaluechanged",
-        onBluetoothData
-      );
-    } else {
-      throw new Error("FFE1 does not support notifications. Check your HM-10 firmware.");
-    }
-
-    setStatus("Connected", true);
-    showMessage("Connected to your feeder! Meow! 🐾");
-
-    // Set the RTC to the phone's local wall-clock time.
-    const localEpoch = Math.floor(
-      (Date.now() - new Date().getTimezoneOffset() * 60000) / 1000
-    );
-
-    await sendCommand("SETTIME=" + localEpoch);
-    await refreshSchedules();
-
-  } catch (error) {
-    console.error(error);
-    setStatus("Not connected");
-    alert("Bluetooth connection failed: " + error.message);
-  }
-}
-
-function onDisconnected() {
-  bleCharacteristic = null;
-  receiveBuffer = "";
-  setStatus("Disconnected");
-  showMessage("Feeder disconnected. Reconnect to control it.", false);
-}
-
-async function sendCommand(command) {
-  if (!bleDevice || !bleDevice.gatt.connected || !bleCharacteristic) {
-    throw new Error("Connect to the feeder first.");
-  }
-
-  const bytes = new TextEncoder().encode(command + "\n");
-
-  if (bytes.length > 20) {
-    throw new Error("Command is too long for this BLE setup.");
-  }
-
-  if (bleCharacteristic.properties.write) {
-    await bleCharacteristic.writeValueWithResponse(bytes);
-  } else if (bleCharacteristic.properties.writeWithoutResponse) {
-    await bleCharacteristic.writeValueWithoutResponse(bytes);
-  } else {
-    throw new Error("Bluetooth characteristic cannot accept writes.");
-  }
-}
-
-function onBluetoothData(event) {
-  const chunk = new TextDecoder().decode(event.target.value);
-  receiveBuffer += chunk;
-
-  const lines = receiveBuffer.split(/\r?\n/);
-  receiveBuffer = lines.pop();
-
-  for (const line of lines) {
-    if (line.trim()) handleDeviceMessage(line.trim());
-  }
-}
-
-function mealName(time) {
-  const hour = Number(time.split(":")[0]);
-
-  if (hour < 11) return "breakfast";
-  if (hour < 16) return "lunch";
-  return "dinner";
-}
-
-function handleDeviceMessage(message) {
-  console.log("Feeder:", message);
-
-  if (message === "LIST_BEGIN") {
-    pendingList = true;
-    scheduleList.innerHTML = "";
-    return;
-  }
-
-  if (message === "LIST_END") {
-    pendingList = false;
-
-    if (!scheduleList.children.length) {
-      scheduleList.innerHTML = '<p class="muted">No feeding times saved yet.</p>';
-    }
-    return;
-  }
-
-  if (message.startsWith("SCHEDULE=")) {
-    const time = message.substring("SCHEDULE=".length);
-    addScheduleRow(time);
-    return;
-  }
-
-  if (message.startsWith("EVENT=SCHEDULED,")) {
-    const time = message.substring("EVENT=SCHEDULED,".length);
-    showMessage("Owner, you forgot my " + mealName(time) + "!");
-    return;
-  }
-
-  if (message === "EVENT=FEED_NOW") {
-    showMessage("I'm hungry!! Feed me NOW!");
-    return;
-  }
-
-  if (message.startsWith("ERROR=")) {
-    showMessage("Feeder error: " + message.substring(6));
-  }
-}
-
-function addScheduleRow(time) {
-  const row = document.createElement("div");
-  row.className = "schedule-row";
-
-  const label = document.createElement("span");
-  label.textContent = time + " — " + mealName(time);
-
-  const removeButton = document.createElement("button");
-  removeButton.className = "danger";
-  removeButton.textContent = "Remove";
-  removeButton.onclick = async () => {
-    try {
-      await sendCommand("DEL=" + time);
-      showMessage("Removing " + time + " from the schedule.", false);
-      setTimeout(refreshSchedules, 300);
-    } catch (error) {
-      alert(error.message);
-    }
-  };
-
-  row.append(label, removeButton);
-  scheduleList.appendChild(row);
-}
-
-function openSchedule() {
-  document.getElementById("schedulePanel").style.display = "block";
-}
-
-function closeSchedule() {
-  document.getElementById("schedulePanel").style.display = "none";
-}
-
-async function addSchedule() {
-  const time = document.getElementById("feedingTime").value;
-
-  if (!time) {
-    alert("Please choose a feeding time.");
-    return;
-  }
-
-  try {
-    await sendCommand("ADD=" + time);
-    showMessage("Saving your " + mealName(time) + " schedule...", false);
-    setTimeout(refreshSchedules, 350);
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-async function refreshSchedules() {
-  try {
-    scheduleList.innerHTML = '<p class="muted">Loading schedules...</p>';
-    await sendCommand("LIST");
-  } catch (error) {
-    scheduleList.innerHTML = '<p class="muted">Connect to the feeder to view schedules.</p>';
-    console.log(error.message);
-  }
-}
-
-async function feedNow() {
-  try {
-    await sendCommand("FEED");
-    showMessage("Feed command sent! Waiting for the feeder...", false);
-  } catch (error) {
-    alert(error.message);
-  }
-}
-</script>
   <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Service worker error:", error));
-  });
-}
-</script>
+    const SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb";
+    const CHARACTERISTIC = "0000ffe1-0000-1000-8000-00805f9b34fb";
+
+    let device = null;
+    let characteristic = null;
+    let schedules = [];
+
+    const statusBox = document.getElementById("status");
+    const connectBtn = document.getElementById("connectBtn");
+    const feedBtn = document.getElementById("feedBtn");
+    const schedulePanel = document.getElementById("schedulePanel");
+
+    function setStatus(message, type = "") {
+      statusBox.textContent = message;
+      statusBox.className = "status " + type;
+    }
+
+    function updateClock() {
+      document.getElementById("clock").textContent =
+        new Date().toLocaleString();
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    async function connectBluetooth() {
+      if (!navigator.bluetooth) {
+        setStatus("Web Bluetooth is not supported. Use Chrome on Android.", "error");
+        return;
+      }
+
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [SERVICE] }]
+        });
+
+        device.addEventListener("gattserverdisconnected", disconnected);
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE);
+        characteristic = await service.getCharacteristic(CHARACTERISTIC);
+
+        if (characteristic.properties.notify) {
+          await characteristic.startNotifications();
+          characteristic.addEventListener(
+            "characteristicvaluechanged",
+            handleData
+          );
+        }
+
+        setStatus("Connected to " + device.name, "connected");
+        connectBtn.textContent = "Disconnect Feeder";
+        connectBtn.onclick = disconnectBluetooth;
+        feedBtn.disabled = false;
+
+        await sendCommand("SETTIME=" + Math.floor(Date.now() / 1000));
+        await listSchedules();
+
+      } catch (error) {
+        setStatus("Connection failed: " + error.message, "error");
+      }
+    }
+
+    function disconnected() {
+      characteristic = null;
+      feedBtn.disabled = true;
+      connectBtn.textContent = "Connect to BahogiKo";
+      connectBtn.onclick = connectBluetooth;
+      setStatus("Feeder disconnected.");
+    }
+
+    function disconnectBluetooth() {
+      if (device && device.gatt.connected) {
+        device.gatt.disconnect();
+      }
+      disconnected();
+    }
+
+    async function sendCommand(command) {
+      if (!characteristic || !device?.gatt.connected) {
+        setStatus("Please connect to your feeder first.", "error");
+        return;
+      }
+
+      try {
+        const data = new TextEncoder().encode(command + "\n");
+
+        if (characteristic.properties.write) {
+          await characteristic.writeValue(data);
+        } else if (characteristic.properties.writeWithoutResponse) {
+          await characteristic.writeValueWithoutResponse(data);
+        } else {
+          throw new Error("Bluetooth characteristic cannot accept writes.");
+        }
+
+      } catch (error) {
+        setStatus("Command failed: " + error.message, "error");
+      }
+    }
+
+    async function feedNow() {
+      await sendCommand("FEED");
+      setStatus("Feeding command sent! 🐾", "connected");
+    }
+
+    async function addSchedule() {
+      const time = document.getElementById("scheduleTime").value;
+
+      if (!time) {
+        alert("Please choose a feeding time first!");
+        return;
+      }
+
+      await sendCommand("ADD=" + time);
+      document.getElementById("scheduleTime").value = "";
+    }
+
+    async function deleteSchedule(time) {
+      await sendCommand("DEL=" + time);
+      setTimeout(listSchedules, 500);
+    }
+
+    async function listSchedules() {
+      await sendCommand("LIST");
+    }
+
+    function handleData(event) {
+      const value = new TextDecoder().decode(event.target.value);
+      const lines = value.split(/\r?\n/);
+
+      lines.forEach(line => {
+        line = line.trim();
+        if (!line) return;
+
+        if (line.startsWith("SCHEDULE=")) {
+          const time = line.substring(9);
+          if (time && !schedules.includes(time)) {
+            schedules.push(time);
+            renderSchedules();
+          }
+        }
+
+        if (line === "LIST_START") {
+          schedules = [];
+          renderSchedules();
+        }
+
+        if (line === "LIST_END") {
+          renderSchedules();
+        }
+
+        if (line.startsWith("EVENT=")) {
+          setStatus("Feeder update: " + line.substring(6), "connected");
+        }
+
+        if (line.startsWith("ERROR=")) {
+          setStatus(line, "error");
+        }
+      });
+    }
+
+    function renderSchedules() {
+      schedulePanel.innerHTML = "";
+
+      if (schedules.length === 0) {
+        schedulePanel.innerHTML =
+          '<div class="empty">No feeding schedules received yet.</div>';
+        return;
+      }
+
+      schedules.sort();
+
+      schedules.forEach(time => {
+        const row = document.createElement("div");
+        row.className = "schedule-row";
+
+        const label = document.createElement("span");
+        label.className = "schedule-time";
+        label.textContent = "🐾 " + time;
+
+        const button = document.createElement("button");
+        button.className = "danger";
+        button.textContent = "Delete";
+        button.addEventListener("click", () => deleteSchedule(time));
+
+        row.append(label, button);
+        schedulePanel.appendChild(row);
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => console.error("Service worker error:", error));
+      });
+    }
+  </script>
 </body>
 </html>
-
