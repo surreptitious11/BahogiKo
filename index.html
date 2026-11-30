@@ -6,40 +6,67 @@
 <meta name="theme-color" content="#75B9F5">
 <title>BahogiKo 🐾</title>
 
+
 <style>
 :root {
-  --blue: #f28eae;
-  --blue-dark: #d96791;
-  --pale: #fff0f5;
-  --ink: #634354;
-  --white: #fff;
+  --blue: #75B9F5;
+  --blue-dark: #367CB8;
+  --pale: #EAF4FF;
+  --ink: #315B85;
+  --white: #FFFFFF;
 }
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   padding: 22px 14px 40px;
   font-family: system-ui, Arial, sans-serif;
-  background: linear-gradient(160deg, #fff0f5, #fce3ed);
-  color: var(--ink);
+  background: linear-gradient(160deg, #EAF4FF, #D5EAFE);
+  color: #315B85;
 }
+
 main {
   max-width: 470px;
   margin: auto;
 }
+
 header, .panel {
-  background: var(--white);
+  background: #FFFFFF;
   border-radius: 22px;
   padding: 22px;
   margin-bottom: 16px;
-  box-shadow: 0 7px 22px #b9789220;
+  box-shadow: 0 7px 22px #367CB820;
 }
-header { text-align: center; }
-.cat { font-size: 54px; }
-h1 { color: var(--blue-dark); margin: 5px 0; }
-h2 { font-size: 20px; margin-top: 0; }
-p { line-height: 1.5; }
-.muted { color: #367CB8; font-size: 13px; }
+
+header {
+  text-align: center;
+}
+
+.cat {
+  font-size: 54px;
+}
+
+h1 {
+  color: #367CB8;
+  margin: 5px 0;
+}
+
+h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.5;
+}
+
+.muted {
+  color: #7899B8;
+  font-size: 13px;
+}
 
 .status {
   display: inline-block;
@@ -49,71 +76,89 @@ p { line-height: 1.5; }
   font-size: 13px;
   margin: 8px 0;
 }
+
 .status.connected {
-  background: #e5f7e9;
-  color: #75B9F5;
+  background: #DDF5E6;
+  color: #26713A;
 }
+
 button, input {
   font: inherit;
 }
+
 button {
   border: 0;
   border-radius: 14px;
   padding: 14px 16px;
-  background: var(--blue);
-  color: white;
+  background: #75B9F5;
+  color: #FFFFFF;
   font-weight: 700;
   cursor: pointer;
 }
+
+button:hover {
+  background: #4A9DE0;
+}
+
 button:disabled {
   opacity: .5;
-  cursor: not-allowed;
 }
+
 button.secondary {
-  background: #EAF4FF;
-  color: var(--ink);
+  background: #DCEEFF;
+  color: #315B85;
 }
+
 button.danger {
-  background: #EAF4FF;
-  color: #75B9F5;
+  background: #D5E8FA;
+  color: #315B85;
 }
-button:active { transform: scale(.98); }
 
 .menu {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
 }
+
 .menu button {
   min-height: 62px;
   font-size: 17px;
 }
-.full { width: 100%; }
+
+.full {
+  width: 100%;
+}
 
 input[type="time"] {
   width: 100%;
   padding: 13px;
-  border: 1px solid #367CB8;
+  border: 1px solid #A9D3F5;
   border-radius: 12px;
-  background: #EAF4FF;
-  color: var(--ink);
+  background: #F7FBFF;
+  color: #315B85;
   margin: 8px 0 12px;
 }
-#schedulePanel { display: none; }
+
+#schedulePanel {
+  display: none;
+}
+
 .schedule-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid #f5e4eb;
+  border-bottom: 1px solid #E2EFFB;
 }
+
 .schedule-row button {
   padding: 8px 11px;
   font-size: 12px;
 }
+
 #message {
-  background: var(--pale);
+  background: #EAF4FF;
   padding: 14px;
   border-radius: 14px;
   min-height: 48px;
@@ -121,7 +166,10 @@ input[type="time"] {
   text-align: center;
   font-weight: 600;
 }
-.hidden { display: none; }
+
+.hidden {
+  display: none;
+}
 </style>
 </head>
 
